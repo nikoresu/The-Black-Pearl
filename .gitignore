@@ -6,5 +6,6 @@
 # vscode
 .vscode
 
-# Python cache
+# Python
 **/__pycache__
+**/.venv
