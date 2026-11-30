@@ -132,6 +132,40 @@ services:
     networks:
       - arr-network
     restart: always
+  
+  jellystat-db:
+    image: postgres:15.2-alpine
+    container_name: jellystat-db
+    environment:
+      POSTGRES_DB: jfstat
+      POSTGRES_USER: ${POSTGRESQL_USER}
+      POSTGRES_PASSWORD: ${POSTGRESQL_PASSWORD}
+    volumes:
+      - ${CONFIG_PATH}/jellystat/db:/var/lib/postgresql/data:z
+    networks:
+      - arr-network
+    restart: always
+
+  jellystat:
+    image: cyfershepard/jellystat:latest
+    container_name: jellystat
+    environment:
+      POSTGRES_USER: ${POSTGRESQL_USER}
+      POSTGRES_PASSWORD: ${POSTGRESQL_PASSWORD}
+      POSTGRES_IP: jellystat-db
+      POSTGRES_PORT: 5432
+      JWT_SECRET: ${JELLYSTAT_JWT_SECRET}
+      TZ: ${TIMEZONE}
+    ports:
+      - 3000:3000
+    volumes:
+      - ${CONFIG_PATH}/jellystat/backup-data:/app/backend/backup-data:z
+    depends_on:
+      - jellyfin
+      - jellystat-db
+    networks:
+      - arr-network
+    restart: always
 
   cloudflared:
     image: cloudflare/cloudflared:latest
